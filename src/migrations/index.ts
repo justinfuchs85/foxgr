@@ -13,7 +13,9 @@ import * as migration_20261105_000300_faq_content from './20261105_000300_faq_co
 import * as migration_20261105_145943_inquiries from './20261105_145943_inquiries';
 import * as migration_20261105_154936_consent_management from './20261105_154936_consent_management';
 import * as migration_20261106_153000_about_headshot from './20261106_153000_about_headshot';
+import * as migration_20261202_145716_sitekit_pages_settings_redirects from './20261202_145716_sitekit_pages_settings_redirects';
 
+import * as migration_20261202_150000_sitekit_defaults from './20261202_150000_sitekit_defaults';
 export const migrations = [
   {
     up: migration_20261103_181501_initial.up,
@@ -83,11 +85,21 @@ export const migrations = [
   {
     up: migration_20261105_154936_consent_management.up,
     down: migration_20261105_154936_consent_management.down,
-    name: '20261105_154936_consent_management'
+    name: '20261105_154936_consent_management',
   },
   {
     up: migration_20261106_153000_about_headshot.up,
     down: migration_20261106_153000_about_headshot.down,
     name: '20261106_153000_about_headshot',
+  },
+  {
+    up: migration_20261202_145716_sitekit_pages_settings_redirects.up,
+    down: migration_20261202_145716_sitekit_pages_settings_redirects.down,
+    name: '20261202_145716_sitekit_pages_settings_redirects'
+  },
+  {
+    up: migration_20261202_150000_sitekit_defaults.up,
+    down: migration_20261202_150000_sitekit_defaults.down,
+    name: '20261202_150000_sitekit_defaults'
   },
 ];

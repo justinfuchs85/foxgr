@@ -5,6 +5,7 @@ import Link from 'next/link'
 import type { ServicePage } from '@/payload-types'
 import type { ServiceNavItem } from '@/lib/service-pages'
 import { Footer, Header } from '../../HomepageView'
+import type { Chrome } from '@/lib/chrome'
 import { Arrow, Container, Label, serif } from '../../ui'
 import { FaqSection } from '../../FaqSection'
 import { ContactForm } from '../../ContactForm'
@@ -12,11 +13,13 @@ import { ContactForm } from '../../ContactForm'
 export function ServicePageView({
   initialData,
   navigation,
+  chrome,
   serverURL,
   preview,
 }: {
   initialData: ServicePage
   navigation: ServiceNavItem[]
+  chrome: Chrome
   serverURL: string
   preview: boolean
 }) {
@@ -41,7 +44,7 @@ export function ServicePageView({
           </a>
         </p>
       )}
-      <Header servicePages={navigation} />
+      <Header chrome={chrome} />
 
       {/* Hero */}
       <section data-track-location="hero" className="relative overflow-hidden bg-[#0a2939] pt-24 text-white">
@@ -201,7 +204,7 @@ export function ServicePageView({
         </Link>
       )}
 
-      <Footer servicePages={navigation} />
+      <Footer chrome={chrome} />
     </main>
   )
 

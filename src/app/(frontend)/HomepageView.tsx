@@ -20,7 +20,8 @@ import type {
   Testimonial1,
 } from '@/payload-types'
 import type { HomepageContent } from '@/lib/homepage-content'
-import type { ServiceNavItem } from '@/lib/service-pages'
+import type { Chrome } from '@/lib/chrome'
+import type { ResolvedLink } from '@/sitekit/lib/links'
 import { AnimatedStats } from './AnimatedStats'
 import { FaqSection } from './FaqSection'
 import { ContactForm } from './ContactForm'
@@ -86,63 +87,60 @@ function useHeaderState() {
   return state
 }
 
-export function Header({ servicePages: allPages = [] }: { servicePages?: ServiceNavItem[] }) {
-  // The menu lists the practice areas; other pages stay reachable from the footer and links.
-  const servicePages = allPages.filter((page) => page.featured !== false)
+/** Opens in a new tab only when the editor asked for it. */
+const tabProps = (link: ResolvedLink) =>
+  link.newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {}
+
+export function Header({ chrome }: { chrome: Chrome }) {
   const state = useHeaderState()
+  const { items, button } = chrome.header
   return (
     <header className="site-header fixed inset-x-0 top-0 z-50 border-b text-white" data-state={state}>
       <div className="site-header-bar mx-auto flex max-w-[1200px] items-center justify-between gap-6 px-5 md:px-8">
-        <Link className="site-header-logo relative shrink-0" href="/" aria-label="Fox Consulting Group home">
-          <Image
-            alt="Fox Consulting Group"
-            className="object-contain"
-            fill
-            priority
-            sizes="64px"
-            src="/brand/fox-logo-white.webp"
-          />
+        <Link className="site-header-logo relative shrink-0" href="/" aria-label={`${chrome.siteName} home`}>
+          <Image alt={chrome.siteName} className="object-contain" fill priority sizes="64px" src={chrome.logoInverse} />
         </Link>
 
         <nav aria-label="Primary navigation" className="hidden items-center gap-8 lg:flex">
-          <div className="group relative">
-            <Link className="nav-link flex items-center gap-2" href="/#services">
-              What we do
-              <span aria-hidden="true" className="text-[10px] transition group-hover:rotate-180">
-                ↓
-              </span>
-            </Link>
-            {!!servicePages.length && (
-              <div className="invisible absolute top-full left-0 w-80 translate-y-2 border border-white/20 bg-[#071d29] p-3 opacity-0 shadow-2xl transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
-                {servicePages.map((service) => (
-                  <Link
-                    className="block border-b border-white/10 px-3 py-3 text-sm text-white/75 transition last:border-b-0 hover:bg-white/5 hover:text-white"
-                    href={`/what-we-do/${service.slug}`}
-                    key={service.slug}
-                  >
-                    {service.navigationLabel}
-                  </Link>
-                ))}
+          {items.map((item) =>
+            item.children.length ? (
+              <div className="group relative" key={item.href + item.label}>
+                <Link className="nav-link flex items-center gap-2" href={item.href} {...tabProps(item)}>
+                  {item.label}
+                  <span aria-hidden="true" className="text-[10px] transition group-hover:rotate-180">
+                    ↓
+                  </span>
+                </Link>
+                <div className="invisible absolute top-full left-0 w-80 translate-y-2 border border-white/20 bg-[#071d29] p-3 opacity-0 shadow-2xl transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
+                  {item.children.map((child) => (
+                    <Link
+                      className="block border-b border-white/10 px-3 py-3 text-sm text-white/75 transition last:border-b-0 hover:bg-white/5 hover:text-white"
+                      href={child.href}
+                      key={child.href}
+                      {...tabProps(child)}
+                    >
+                      {child.label}
+                    </Link>
+                  ))}
+                </div>
               </div>
-            )}
-          </div>
-          <Link className="nav-link" href="/#work">
-            Work
-          </Link>
-          <Link className="nav-link" href="/#approach">
-            How we work
-          </Link>
-          <Link className="nav-link" href="/#about">
-            About
-          </Link>
+            ) : (
+              <Link className="nav-link" href={item.href} key={item.href + item.label} {...tabProps(item)}>
+                {item.label}
+              </Link>
+            ),
+          )}
         </nav>
 
-        <Link
-          className="hidden min-h-11 items-center gap-3 bg-[#ff7657] px-6 py-3 text-sm font-bold text-[#0a2939] transition hover:bg-white md:flex"
-          href="/#contact"
-        >
-          Start a conversation
-        </Link>
+        {button && (
+          <Link
+            className="hidden min-h-11 items-center gap-3 bg-[#ff7657] px-6 py-3 text-sm font-bold text-[#0a2939] transition hover:bg-white md:flex"
+            href={button.href}
+            {...tabProps(button)}
+          >
+            {button.label}
+          </Link>
+        )}
 
         <details className="group relative lg:hidden">
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold [&::-webkit-details-marker]:hidden">
@@ -153,36 +151,45 @@ export function Header({ servicePages: allPages = [] }: { servicePages?: Service
             </span>
           </summary>
           <nav className="absolute top-12 right-0 grid w-64 gap-1 border border-white/20 bg-[#0a2939] p-3 shadow-2xl">
-            <details className="border-b border-white/10">
-              <summary className="cursor-pointer list-none px-4 py-3 text-sm [&::-webkit-details-marker]:hidden">
-                What we do
-              </summary>
-              <div className="grid border-t border-white/10 pl-3">
-                {servicePages.map((service) => (
-                  <Link
-                    className="border-l border-white/10 px-4 py-2.5 text-xs text-white/70 hover:border-[#ff7657] hover:text-white"
-                    href={`/what-we-do/${service.slug}`}
-                    key={service.slug}
-                  >
-                    {service.navigationLabel}
-                  </Link>
-                ))}
-              </div>
-            </details>
-            {[
-              ['Work', '/#work'],
-              ['How we work', '/#approach'],
-              ['About', '/#about'],
-              ['Contact', '/#contact'],
-            ].map(([label, href]) => (
+            {items.map((item) =>
+              item.children.length ? (
+                <details className="border-b border-white/10" key={item.href + item.label}>
+                  <summary className="cursor-pointer list-none px-4 py-3 text-sm [&::-webkit-details-marker]:hidden">
+                    {item.label}
+                  </summary>
+                  <div className="grid border-t border-white/10 pl-3">
+                    {item.children.map((child) => (
+                      <Link
+                        className="border-l border-white/10 px-4 py-2.5 text-xs text-white/70 hover:border-[#ff7657] hover:text-white"
+                        href={child.href}
+                        key={child.href}
+                        {...tabProps(child)}
+                      >
+                        {child.label}
+                      </Link>
+                    ))}
+                  </div>
+                </details>
+              ) : (
+                <Link
+                  className="border-l border-transparent px-4 py-3 text-sm hover:border-[#ff7657] hover:bg-white/10"
+                  href={item.href}
+                  key={item.href + item.label}
+                  {...tabProps(item)}
+                >
+                  {item.label}
+                </Link>
+              ),
+            )}
+            {button && (
               <Link
                 className="border-l border-transparent px-4 py-3 text-sm hover:border-[#ff7657] hover:bg-white/10"
-                href={href}
-                key={href}
+                href={button.href}
+                {...tabProps(button)}
               >
-                {label}
+                {button.label}
               </Link>
-            ))}
+            )}
           </nav>
         </details>
       </div>
@@ -574,65 +581,57 @@ function InsightsSection({ block, content }: { block: Insights; content: Homepag
   )
 }
 
-export function Footer({ servicePages = [] }: { servicePages?: ServiceNavItem[] }) {
-  const practiceAreas = servicePages.filter((page) => page.featured !== false)
-  const otherWays = servicePages.filter((page) => page.featured === false)
+export function Footer({ chrome }: { chrome: Chrome }) {
+  const { tagline, columns, contact, legal } = chrome.footer
   const heading = 'mb-4 text-xs font-bold tracking-[0.16em] text-white/45 uppercase'
   const link = 'block py-1.5 transition hover:text-white'
   return (
     <footer className="bg-[#071d29] text-sm text-white/70">
       <Container className="grid gap-10 py-16 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
         <div>
-          <Link className="relative block h-14 w-14" href="/" aria-label="Fox Consulting Group home">
-            <Image alt="Fox Consulting Group" className="object-contain" fill sizes="56px" src="/brand/fox-logo-white.webp" />
+          <Link className="relative block h-14 w-14" href="/" aria-label={`${chrome.siteName} home`}>
+            <Image alt={chrome.siteName} className="object-contain" fill sizes="56px" src={chrome.logoInverse} />
           </Link>
-          <p className="mt-5 max-w-[260px] leading-[1.6]">
-            Strategy, operations, technology and analytics consulting for marketing leaders.
-          </p>
+          <p className="mt-5 max-w-[260px] leading-[1.6]">{tagline}</p>
         </div>
-        <nav aria-label="Practice areas">
-          <p className={heading}>What we do</p>
-          {practiceAreas.map((page) => (
-            <Link className={link} href={`/what-we-do/${page.slug}`} key={page.slug}>
-              {page.navigationLabel}
-            </Link>
-          ))}
-        </nav>
-        <nav aria-label="Ways to work together">
-          <p className={heading}>Work with us</p>
-          {otherWays.map((page) => (
-            <Link className={link} href={`/what-we-do/${page.slug}`} key={page.slug}>
-              {page.navigationLabel}
-            </Link>
-          ))}
-          <Link className={link} href="/#engage">
-            Engagement models
-          </Link>
-          <Link className={link} href="/#faq">
-            FAQ
-          </Link>
-        </nav>
-        <div>
-          <p className={heading}>Contact</p>
-          <a className={link} href="mailto:hello@foxgr.com">
-            hello@foxgr.com
-          </a>
-          <p className="py-1.5">Grand Rapids, Michigan</p>
-          <a className={link} href="https://www.linkedin.com/company/fox-digital-consulting-group">
-            LinkedIn
-          </a>
-          <a className={link} href="https://www.instagram.com/foxconsultinggroup/">
-            Instagram
-          </a>
-        </div>
+        {columns.map((column) => (
+          <nav aria-label={column.heading} key={column.heading}>
+            <p className={heading}>{column.heading}</p>
+            {column.links.map((item) => (
+              <Link className={link} href={item.href} key={item.href + item.label} {...tabProps(item)}>
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+        ))}
+        {contact && (
+          <div>
+            <p className={heading}>Contact</p>
+            {contact.email && (
+              <a className={link} href={`mailto:${contact.email}`}>
+                {contact.email}
+              </a>
+            )}
+            {contact.location && <p className="py-1.5">{contact.location}</p>}
+            {contact.social.map((item) => (
+              <a className={link} href={item.href} key={item.href} rel="noopener noreferrer" target="_blank">
+                {item.label}
+              </a>
+            ))}
+          </div>
+        )}
       </Container>
       <div className="border-t border-white/10">
         <Container className="flex flex-col gap-3 py-6 text-xs text-white/50 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} Fox Consulting Group</p>
+          <p>
+            © {new Date().getFullYear()} {chrome.siteName}
+          </p>
           <div className="flex gap-6">
-            <Link className="transition hover:text-white" href="/privacy">
-              Privacy policy
-            </Link>
+            {legal.map((item) => (
+              <Link className="transition hover:text-white" href={item.href} key={item.href} {...tabProps(item)}>
+                {item.label}
+              </Link>
+            ))}
             <CookieSettingsButton className="cursor-pointer transition hover:text-white" />
             <a
               className="transition hover:text-white"
@@ -650,11 +649,49 @@ export function Footer({ servicePages = [] }: { servicePages?: ServiceNavItem[] 
   )
 }
 
+type SectionBlock = NonNullable<HomepageContent['homepage']['sections']>[number]
+
+/** Renders one of Fox's branded sections. Shared by the homepage and the page builder. */
+export function HomepageSection({ block, content }: { block: SectionBlock; content: HomepageContent }) {
+  switch (block.blockType) {
+    case 'hero':
+      return <HeroSection block={block} />
+    case 'intro':
+      return <IntroSection block={block} />
+    case 'services':
+      return <ServicesSection block={block} content={content} />
+    case 'caseStudies':
+      return <CaseStudiesSection block={block} content={content} />
+    case 'testimonial':
+      return <TestimonialSection block={block} />
+    case 'approach':
+      return <ApproachSection block={block} />
+    case 'about':
+      return <AboutSection block={block} />
+    case 'engagements':
+      return <EngagementsSection block={block} />
+    case 'faq':
+      return (
+        <FaqSection className={spacing(block.spacing)} heading={block.heading} items={block.faqs ?? []} label={block.label} />
+      )
+    case 'cta':
+      return <CtaSection block={block} content={content} />
+    case 'imageBreak':
+      return <ImageBreakSection block={block} />
+    case 'insights':
+      return <InsightsSection block={block} content={content} />
+    default:
+      return null
+  }
+}
+
 export function HomepageView({
   initialContent,
+  chrome,
   serverURL,
 }: {
   initialContent: HomepageContent
+  chrome: Chrome
   serverURL: string
 }) {
   const { data: homepage } = useLivePreview({
@@ -665,48 +702,11 @@ export function HomepageView({
 
   return (
     <main className="overflow-hidden bg-[#f4efe5] text-[#0a2939]">
-      <Header servicePages={initialContent.servicePages} />
+      <Header chrome={chrome} />
       {homepage.sections?.length ? (
-        homepage.sections.map((block, index) => {
-          const key = block.id ?? `${block.blockType}-${index}`
-
-          switch (block.blockType) {
-            case 'hero':
-              return <HeroSection block={block} key={key} />
-            case 'intro':
-              return <IntroSection block={block} key={key} />
-            case 'services':
-              return <ServicesSection block={block} content={initialContent} key={key} />
-            case 'caseStudies':
-              return <CaseStudiesSection block={block} content={initialContent} key={key} />
-            case 'testimonial':
-              return <TestimonialSection block={block} key={key} />
-            case 'approach':
-              return <ApproachSection block={block} key={key} />
-            case 'about':
-              return <AboutSection block={block} key={key} />
-            case 'engagements':
-              return <EngagementsSection block={block} key={key} />
-            case 'faq':
-              return (
-                <FaqSection
-                  className={spacing(block.spacing)}
-                  heading={block.heading}
-                  items={block.faqs ?? []}
-                  key={key}
-                  label={block.label}
-                />
-              )
-            case 'cta':
-              return <CtaSection block={block} content={initialContent} key={key} />
-            case 'imageBreak':
-              return <ImageBreakSection block={block} key={key} />
-            case 'insights':
-              return <InsightsSection block={block} content={initialContent} key={key} />
-            default:
-              return null
-          }
-        })
+        homepage.sections.map((block, index) => (
+          <HomepageSection block={block} content={initialContent} key={block.id ?? `${block.blockType}-${index}`} />
+        ))
       ) : (
         <section className="min-h-screen bg-[#0a2939] pt-48 text-white">
           <Container>
@@ -717,7 +717,7 @@ export function HomepageView({
           </Container>
         </section>
       )}
-      <Footer servicePages={initialContent.servicePages} />
+      <Footer chrome={chrome} />
     </main>
   )
 }

@@ -1,4 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "pnpm run deploy"
+  "buildCommand": "pnpm run deploy",
+  "crons": [{ "path": "/api/payload-jobs/run?allQueues=true", "schedule": "0 11 * * *" }]
 }

@@ -5,6 +5,7 @@ import { ServicePageView } from './ServicePageView'
 import { JsonLd } from '../../JsonLd'
 import { servicePageJsonLd } from '@/lib/structured-data'
 import { SITE, pageMetadata } from '@/lib/site'
+import { getChrome } from '@/lib/chrome'
 import {
   getServicePageBySlug,
   getServicePageDraft,
@@ -43,9 +44,10 @@ export default async function ServicePage({ params }: PageProps) {
   const { slug } = await params
   // Draft mode is only switched on by /next/preview after a signed-in CMS check.
   const { isEnabled: preview } = await draftMode()
-  const [service, navigation] = await Promise.all([
+  const [service, navigation, chrome] = await Promise.all([
     preview ? getServicePageDraft(slug) : getServicePageBySlug(slug),
     getServicePageNavigation(),
+    getChrome(),
   ])
 
   if (!service) notFound()
@@ -54,6 +56,7 @@ export default async function ServicePage({ params }: PageProps) {
     <>
       {!preview && <JsonLd data={servicePageJsonLd(service)} />}
       <ServicePageView
+      chrome={chrome}
       initialData={service}
       navigation={navigation}
       preview={preview}

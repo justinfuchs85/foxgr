@@ -362,3 +362,78 @@ section[id] {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+
+/* ───────────────────────── Site kit: generic page-builder sections ─────────────────────────
+   Every generic section is themed through these variables. A client site changes the
+   variables, not the components. */
+:root {
+  --sk-ink: #0a2939;
+  --sk-muted: #31505e;
+  --sk-accent: #ff7657;
+  --sk-accent-ink: #0a2939;
+  --sk-link: #b74730;
+  --sk-bg-light: #ffffff;
+  --sk-bg-warm: #f4efe5;
+  --sk-bg-dark: #0a2939;
+  --sk-on-dark: #ffffff;
+  --sk-max: 1200px;
+  --sk-readable: 720px;
+}
+.sk-section { color: var(--sk-ink); }
+.sk-bg-light { background: var(--sk-bg-light); }
+.sk-bg-warm { background: var(--sk-bg-warm); }
+.sk-bg-dark { background: var(--sk-bg-dark); color: var(--sk-on-dark); --sk-muted: rgb(255 255 255 / 0.72); --sk-link: var(--sk-accent); }
+.sk-space-compact { padding-block: 4rem; }
+.sk-space-standard { padding-block: 6rem; }
+.sk-space-generous { padding-block: 8rem; }
+@media (min-width: 768px) {
+  .sk-space-compact { padding-block: 5rem; }
+  .sk-space-standard { padding-block: 8rem; }
+  .sk-space-generous { padding-block: 11rem; }
+}
+.sk-container { margin-inline: auto; max-width: var(--sk-max); padding-inline: 1.25rem; }
+@media (min-width: 768px) { .sk-container { padding-inline: 2rem; } }
+.sk-readable { max-width: calc(var(--sk-readable) + 4rem); }
+.sk-full-bleed { padding-block: 0; }
+.sk-heading { font-family: var(--font-cormorant), serif; font-weight: 500; letter-spacing: -0.03em; font-size: clamp(2.5rem, 5vw, 3.75rem); line-height: 1; margin-bottom: 2.5rem; }
+.sk-subheading { font-weight: 700; font-size: 1.25rem; margin-bottom: 0.75rem; }
+.sk-lede { color: var(--sk-muted); font-size: 1.125rem; line-height: 1.6; max-width: 40rem; margin-top: -1rem; }
+.sk-prose { color: var(--sk-muted); font-size: 1.0625rem; line-height: 1.7; }
+.sk-prose :where(p, ul, ol, blockquote, h2, h3, h4) + :where(p, ul, ol, blockquote, h2, h3, h4) { margin-top: 1rem; }
+.sk-prose h2, .sk-prose h3, .sk-prose h4 { color: inherit; font-family: var(--font-cormorant), serif; font-weight: 500; letter-spacing: -0.02em; line-height: 1.1; margin-top: 2.5rem; }
+.sk-bg-light .sk-prose :is(h2, h3, h4, strong), .sk-bg-warm .sk-prose :is(h2, h3, h4, strong) { color: var(--sk-ink); }
+.sk-bg-dark .sk-prose :is(h2, h3, h4, strong) { color: var(--sk-on-dark); }
+.sk-prose h2 { font-size: 2.5rem; }
+.sk-prose h3 { font-size: 1.875rem; }
+.sk-prose ul { list-style: disc; padding-left: 1.25rem; }
+.sk-prose ol { list-style: decimal; padding-left: 1.25rem; }
+.sk-prose a, .sk-text-link { color: var(--sk-link); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.sk-prose blockquote { border-left: 2px solid var(--sk-accent); padding-left: 1.25rem; font-style: italic; }
+.sk-text-link { display: inline-block; margin-top: 1rem; }
+.sk-media { width: 100%; height: auto; }
+.sk-caption { color: var(--sk-muted); font-size: 0.875rem; margin-top: 0.75rem; }
+.sk-columns { display: grid; gap: 2.5rem; }
+@media (min-width: 768px) {
+  .sk-cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .sk-cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .sk-cols-4 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1024px) { .sk-cols-4 { grid-template-columns: repeat(4, 1fr); } }
+.sk-banner { display: flex; flex-direction: column; gap: 2rem; }
+@media (min-width: 900px) { .sk-banner { flex-direction: row; align-items: flex-end; justify-content: space-between; } }
+.sk-banner .sk-heading { margin-bottom: 1.5rem; }
+.sk-buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; flex-shrink: 0; }
+.sk-button { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.75rem 1.5rem; background: var(--sk-accent); color: var(--sk-accent-ink); font-weight: 700; font-size: 0.875rem; transition: background 0.2s, color 0.2s; }
+.sk-button:hover { background: var(--sk-ink); color: #fff; }
+.sk-bg-dark .sk-button:hover { background: #fff; color: var(--sk-ink); }
+.sk-button-secondary { background: transparent; color: inherit; box-shadow: inset 0 0 0 1px currentColor; }
+.sk-embed iframe { max-width: 100%; }
+.sk-spacer-sm { height: 2rem; }
+.sk-spacer-md { height: 4rem; }
+.sk-spacer-lg { height: 8rem; }
+.sk-page-title { padding-top: 10rem; padding-bottom: 4rem; }
+.sk-page-title h1 { font-family: var(--font-cormorant), serif; font-weight: 500; letter-spacing: -0.03em; font-size: clamp(3rem, 7vw, 5.5rem); line-height: 0.95; }
+.sk-breadcrumbs { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.875rem; color: rgb(255 255 255 / 0.6); margin-bottom: 1.5rem; }
+.sk-breadcrumbs a:hover { color: #fff; }
+.sk-preview-bar { position: relative; z-index: 60; background: var(--sk-accent); color: var(--sk-accent-ink); padding: 0.5rem 1.25rem; text-align: center; font-size: 0.875rem; font-weight: 700; }
+.sk-preview-bar a { text-decoration: underline; }

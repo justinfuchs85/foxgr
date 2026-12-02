@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { Footer, Header } from '../HomepageView'
 import { Container, Label, serif } from '../ui'
-import { getServicePageNavigation } from '@/lib/service-pages'
+import { getChrome } from '@/lib/chrome'
 import { SITE, pageMetadata } from '@/lib/site'
 import { getConsentSettings } from '@/lib/consent-settings'
 import type { ConsentConfig } from '@/lib/consent'
@@ -173,14 +173,14 @@ const buildSections = (c: ConsentConfig): { id: string; heading: string; body: R
 ]
 
 export default async function PrivacyPage() {
-  const [navigation, { config }] = await Promise.all([
-    getServicePageNavigation().catch(() => []),
+  const [chrome, { config }] = await Promise.all([
+    getChrome(),
     getConsentSettings(),
   ])
   const sections = buildSections(config)
   return (
     <main className="bg-white text-[#0a2939]">
-      <Header servicePages={navigation} />
+      <Header chrome={chrome} />
       <section className="bg-[#0a2939] pt-24 text-white">
         <Container className="pt-20 pb-16 md:pt-28 md:pb-20">
           <Label inverse>Privacy</Label>
@@ -198,7 +198,7 @@ export default async function PrivacyPage() {
           ))}
         </div>
       </Container>
-      <Footer servicePages={navigation} />
+      <Footer chrome={chrome} />
     </main>
   )
 }

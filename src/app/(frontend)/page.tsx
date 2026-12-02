@@ -3,6 +3,7 @@ import { HomepageView } from './HomepageView'
 import { JsonLd } from './JsonLd'
 import { getHomepageContent } from '@/lib/homepage-content'
 import { getPublishedServicePages } from '@/lib/service-pages'
+import { getChrome } from '@/lib/chrome'
 import { SITE, pageMetadata } from '@/lib/site'
 import { homepageJsonLd } from '@/lib/structured-data'
 
@@ -16,13 +17,17 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [content, servicePages] = await Promise.all([getHomepageContent(), getPublishedServicePages()])
+  const [content, servicePages, chrome] = await Promise.all([
+    getHomepageContent(),
+    getPublishedServicePages(),
+    getChrome(),
+  ])
   const serverURL = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
 
   return (
     <>
       <JsonLd data={homepageJsonLd(content.homepage, servicePages)} />
-      <HomepageView initialContent={content} serverURL={serverURL} />
+      <HomepageView chrome={chrome} initialContent={content} serverURL={serverURL} />
     </>
   )
 }

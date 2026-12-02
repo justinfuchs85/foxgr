@@ -18,6 +18,8 @@ import { Inquiries } from './collections/Inquiries'
 import { ConsentRecords } from './collections/ConsentRecords'
 import { ConsentSettings } from './globals/ConsentSettings'
 import { Homepage } from './globals/Homepage'
+import { homepageBlocks } from './blocks/HomepageBlocks'
+import { siteKit } from './sitekit'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -53,6 +55,9 @@ export default buildConfig({
   globals: [Homepage, ConsentSettings],
   editor: lexicalEditor(),
   db: postgresAdapter({
+    // Schema changes only ever go through committed migrations, in dev too. Dev-mode push
+    // can silently drop columns that only exist with production settings (e.g. S3 fields).
+    push: false,
     // Own schema so this site can share a Supabase project with other apps.
     schemaName: process.env.DATABASE_SCHEMA || 'foxgr',
     pool: {
@@ -75,6 +80,15 @@ export default buildConfig({
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
+  plugins: [
+    siteKit({
+      previewURL: process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000',
+      // Fox's branded sections can be used on any page, not just the homepage.
+      blocks: homepageBlocks,
+      seo: { collections: ['service-pages'], globals: ['homepage'] },
+      redirectTargets: ['service-pages'],
+    }),
+  ],
   storage: useS3
     ? [
         s3Storage({

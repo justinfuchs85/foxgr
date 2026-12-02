@@ -1,5 +1,4 @@
 import { faqItemsField } from '@/fields/faqs'
-import { seoField } from '@/fields/seo'
 import type { CollectionConfig } from 'payload'
 import { isPayloadAdmin } from '@/access/isPayloadAdmin'
 import {
@@ -44,6 +43,7 @@ export const ServicePages: CollectionConfig = {
   versions: {
     drafts: {
       autosave: true,
+      schedulePublish: true,
     },
     maxPerDoc: 25,
   },
@@ -130,6 +130,5 @@ export const ServicePages: CollectionConfig = {
       admin: { position: 'sidebar', description: 'Unchecked pages stay in the nav but get no homepage card.' },
     },
     faqItemsField(),
-    seoField,
   ],
 }

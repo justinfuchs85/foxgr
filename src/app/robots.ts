@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { SITE } from '@/lib/site'
+import { getSiteSettings } from '@/sitekit/lib/data'
 
 const PRIVATE = ['/admin', '/api/', '/next/']
 
@@ -24,7 +25,15 @@ const AI_CRAWLERS = [
   'DuckAssistBot',
 ]
 
-export default function robots(): MetadataRoute.Robots {
+export const revalidate = 3600
+
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  // Preview deployments, and sites with indexing switched off in Site Settings, stay out of search.
+  const isProduction = !process.env.VERCEL_ENV || process.env.VERCEL_ENV === 'production'
+  const settings = await getSiteSettings()
+  if (!isProduction || settings?.allowIndexing === false) {
+    return { rules: [{ userAgent: '*', disallow: '/' }] }
+  }
   return {
     rules: [
       { userAgent: '*', allow: '/', disallow: PRIVATE },
